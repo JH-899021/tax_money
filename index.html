@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>재산세 계산기 (2026년 기준) | L과장의 투자·공간 라운지</title>
+<meta name="description" content="공시가격만 넣으면 주택 재산세를 계산한다. 1세대 1주택 특례세율과 공정시장가액비율, 도시지역분·지방교육세까지 단계별로 보여준다.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --paper:#FBF8F2; --card:#FFFFFF; --surface:#F2EEE4; --line:#DCD5C7;
+  --band:#3F5E4C; --band-dk:#24382E; --accent:#B06C4F; --sub:#6E8B6F;
+  --ink:#24382E; --ink-3:#8A8578;
+  --kr:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  --mo:ui-monospace,"SFMono-Regular","DejaVu Sans Mono",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--paper);font-family:var(--kr);color:var(--ink);-webkit-font-smoothing:antialiased;}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 64px;}
+
+.runner{display:flex;justify-content:space-between;align-items:baseline;}
+.runner .bn{font-size:13px;font-weight:800;color:var(--band);letter-spacing:-.01em;
+            text-decoration:none;}
+.runner .dt{font-family:var(--mo);font-size:11px;color:var(--ink-3);}
+.rule{height:3px;background:var(--band-dk);margin-top:8px;}
+h1{font-size:32px;font-weight:900;letter-spacing:-.035em;line-height:1.15;margin-top:18px;}
+.dek{font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--accent);margin-top:9px;line-height:1.5;}
+
+.band{background:var(--band);color:var(--paper);padding:11px 15px;margin-top:26px;
+      display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.band .t{font-size:16px;font-weight:800;letter-spacing:-.02em;}
+.band .note{font-family:var(--mo);font-size:11px;opacity:.85;white-space:nowrap;}
+
+/* 입력 */
+.form{background:var(--card);border:1px solid var(--line);padding:18px;}
+.fld{margin-bottom:16px;}
+.fld:last-child{margin-bottom:0;}
+.lb{font-size:13px;font-weight:800;letter-spacing:-.02em;margin-bottom:7px;display:block;}
+.lb .hint{font-weight:400;color:var(--ink-3);font-size:12px;margin-left:6px;}
+.inrow{display:flex;align-items:stretch;border:1px solid var(--line);background:#fff;}
+.inrow input{flex:1;border:none;outline:none;font-family:var(--mo);font-size:20px;
+             font-weight:700;padding:11px 12px;text-align:right;color:var(--ink);
+             background:transparent;min-width:0;}
+.inrow .unit{display:flex;align-items:center;padding:0 13px;background:var(--surface);
+             font-size:13px;font-weight:800;color:var(--ink-3);border-left:1px solid var(--line);}
+.inrow:focus-within{border-color:var(--band);}
+.conv{font-family:var(--mo);font-size:12px;color:var(--ink-3);margin-top:6px;text-align:right;}
+.segs{display:flex;gap:8px;flex-wrap:wrap;}
+.seg{flex:1;min-width:120px;font-family:var(--kr);font-size:13.5px;font-weight:700;
+     padding:11px 10px;background:var(--surface);border:1px solid var(--line);
+     color:var(--ink);cursor:pointer;letter-spacing:-.01em;text-align:center;}
+.seg:hover{border-color:var(--band);}
+.seg.on{background:var(--band);color:var(--paper);border-color:var(--band);}
+.warnbox{background:var(--surface);border-left:4px solid var(--accent);padding:11px 13px;
+         font-size:12.5px;line-height:1.65;color:var(--ink);margin-top:12px;display:none;letter-spacing:-.01em;}
+.warnbox.show{display:block;}
+
+/* 결과 */
+.total{background:var(--accent);color:#fff;padding:18px 20px;margin-top:26px;}
+.total .lb2{font-family:var(--mo);font-size:11px;opacity:.9;}
+.total .big{font-size:40px;font-weight:900;letter-spacing:-.04em;line-height:1.1;margin-top:5px;}
+.total .big span{font-size:20px;font-weight:700;}
+.total .sp{font-size:13.5px;margin-top:9px;opacity:.94;line-height:1.6;letter-spacing:-.01em;
+           border-top:1px solid rgba(255,255,255,.35);padding-top:9px;}
+
+.tblwrap{overflow-x:auto;margin-top:12px;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;background:var(--card);min-width:460px;}
+th{background:var(--band-dk);color:var(--paper);font-size:12px;font-weight:700;
+   padding:9px 10px;text-align:right;letter-spacing:-.01em;white-space:nowrap;}
+th.l{text-align:left;}
+td{font-family:var(--mo);font-size:14px;padding:9px 10px;border-bottom:1px solid var(--line);
+   text-align:right;white-space:nowrap;}
+td.l{text-align:left;font-family:var(--kr);font-size:13.5px;font-weight:700;
+     letter-spacing:-.01em;white-space:normal;}
+td.d{font-family:var(--kr);font-size:12px;color:var(--ink-3);text-align:left;
+     font-weight:400;white-space:normal;}
+tr.res td{background:var(--band);color:var(--paper);font-weight:700;border-bottom:none;}
+tr.sub td{background:var(--surface);}
+
+.split{display:flex;gap:10px;margin-top:12px;}
+.half{flex:1;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--band);
+      padding:14px 15px;}
+.half.two{border-top-color:var(--accent);}
+.half .k{font-family:var(--mo);font-size:11px;color:var(--ink-3);}
+.half .v{font-size:26px;font-weight:900;letter-spacing:-.035em;margin-top:4px;}
+.half .v span{font-size:14px;font-weight:700;}
+.half .s{font-size:12px;color:var(--ink-3);margin-top:6px;line-height:1.55;letter-spacing:-.01em;}
+
+.notes{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--band);
+       padding:14px 16px;margin-top:12px;}
+.notes .n{font-size:13.5px;line-height:1.8;letter-spacing:-.01em;margin-bottom:9px;}
+.notes .n:last-child{margin-bottom:0;}
+.notes b{color:var(--accent);font-weight:800;}
+
+.foot{border-top:2px solid var(--band-dk);margin-top:30px;padding-top:12px;
+      display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
+.foot .txt{font-size:11.5px;color:var(--ink-3);line-height:1.75;}
+.foot .bn{font-size:12px;font-weight:800;color:var(--band);white-space:nowrap;}
+.back{display:inline-block;margin-top:16px;font-size:13px;font-weight:800;color:var(--accent);
+      text-decoration:none;border-bottom:1px solid var(--accent);}
+
+@media (max-width:520px){
+  h1{font-size:26px;}
+  .split{flex-direction:column;}
+  .total .big{font-size:33px;}
+  .band .note{display:none;}
+}
+</style></head>
+<body><div class="wrap">
+
+<div class="runner">
+  <a class="bn" id="home" href="#">L과장의 투자·공간 라운지</a>
+  <div class="dt">2026년 기준</div>
+</div>
+<div class="rule"></div>
+
+<h1>주택 재산세 계산기</h1>
+<div class="dek">공시가격 하나만 넣으면 7월·9월에 각각 얼마가 나오는지까지 계산한다</div>
+
+<div class="band"><span class="t">입력</span><span class="note">과세기준일 6월 1일 소유자 기준</span></div>
+<div class="form">
+
+  <div class="fld">
+    <label class="lb">주택 공시가격<span class="hint">부동산공시가격알리미(realtyprice.kr)에서 확인</span></label>
+    <div class="inrow">
+      <input type="text" id="price" inputmode="numeric" placeholder="0" value="500,000,000">
+      <div class="unit">원</div>
+    </div>
+    <div class="conv" id="conv">5억 원</div>
+  </div>
+
+  <div class="fld">
+    <label class="lb">보유 형태</label>
+    <div class="segs" id="segOwn">
+      <button class="seg on" data-v="1">1세대 1주택</button>
+      <button class="seg" data-v="0">그 외 (다주택·법인 등)</button>
+    </div>
+    <div class="warnbox" id="warn9">공시가격이 9억원을 넘어서 <b>특례세율은 적용되지 않는다.</b> 다만 1세대 1주택자이므로 공정시장가액비율 특례(45%)는 그대로 적용된다.</div>
+  </div>
+
+  <div class="fld">
+    <label class="lb">도시지역 여부<span class="hint">대부분의 아파트가 해당된다</span></label>
+    <div class="segs" id="segCity">
+      <button class="seg on" data-v="1">도시지역 (도시지역분 포함)</button>
+      <button class="seg" data-v="0">비도시지역</button>
+    </div>
+  </div>
+
+  <div class="fld">
+    <label class="lb">내 소유 지분<span class="hint">부부 공동명의 반반이면 50</span></label>
+    <div class="inrow">
+      <input type="text" id="share" inputmode="numeric" placeholder="100" value="100">
+      <div class="unit">%</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="total">
+  <div class="lb2">내 지분 기준 · 연간 총 부담액</div>
+  <div class="big" id="outTotal">0<span>원</span></div>
+  <div class="sp" id="outSum">재산세 본세 + 도시지역분 + 지방교육세를 합친 금액이다.</div>
+</div>
+
+<div class="band"><span class="t">계산 과정</span><span class="note">주택 전체 기준 · 지분 안분 전</span></div>
+<div class="tblwrap"><table>
+  <tr><th class="l">단계</th><th>금액</th><th class="l" style="text-align:left">적용 기준</th></tr>
+  <tr><td class="l">공시가격</td><td id="r1">-</td><td class="d">국토교통부 공시가격</td></tr>
+  <tr><td class="l">× 공정시장가액비율</td><td id="r2">-</td><td class="d" id="r2d">-</td></tr>
+  <tr class="sub"><td class="l">= 과세표준</td><td id="r3">-</td><td class="d">여기에 세율을 곱한다</td></tr>
+  <tr><td class="l">재산세 본세</td><td id="r4">-</td><td class="d" id="r4d">-</td></tr>
+  <tr><td class="l">도시지역분</td><td id="r5">-</td><td class="d" id="r5d">과세표준 × 0.14%</td></tr>
+  <tr><td class="l">지방교육세</td><td id="r6">-</td><td class="d">본세 × 20%</td></tr>
+  <tr class="res"><td class="l">주택 전체 합계</td><td id="r7">-</td><td class="d" style="color:#FBF8F2">지분율을 곱하기 전 금액</td></tr>
+</table></div>
+
+<div class="band"><span class="t">납부 일정</span><span class="note">내 지분 기준</span></div>
+<div class="split">
+  <div class="half"><div class="k">7월 16일 ~ 31일</div><div class="v" id="outJul">0<span>원</span></div>
+    <div class="s" id="outJulS">주택분의 절반과 건축물분을 낸다</div></div>
+  <div class="half two"><div class="k">9월 16일 ~ 30일</div><div class="v" id="outSep">0<span>원</span></div>
+    <div class="s" id="outSepS">주택분의 나머지 절반을 낸다</div></div>
+</div>
+
+<div class="notes">
+  <div class="n"><b>반영하지 않은 항목이 있다.</b> 지역자원시설세는 주택 공시가격이 아니라 건축물 시가표준액을 기준으로 따로 매겨져서 이 계산기에 넣지 않았다. 고지서 금액이 여기보다 조금 더 나오는 건 대개 이것 때문이다.</div>
+  <div class="n"><b>과세표준상한제도 빠져 있다.</b> 주택 과세표준은 직전 연도 과세표준의 105%를 넘지 못하는데, 전년도 자료가 있어야 계산되는 값이라 제외했다. 공시가격이 크게 오른 집이라면 실제 고지액은 이 계산보다 낮을 수 있다.</div>
+  <div class="n"><b>재산세는 공동명의로 총액이 줄지 않는다.</b> 주택 하나에 매겨진 세금을 지분대로 나눠 고지할 뿐이라 부부 합계는 단독명의와 같다. 명의를 나눠서 총액이 줄어드는 건 종부세 쪽 이야기다.</div>
+</div>
+
+<a class="back" id="back" href="#">← 계산기 모음으로 돌아가기</a>
+
+<div class="foot">
+  <div class="txt">
+    계산 기준 · 지방세법 제110조·제111조·제111조의2, 지방세법 시행령(2026년 적용분). 1세대 1주택 공정시장가액비율 특례는 공시가격 3억원 이하 43%, 3억 초과 6억원 이하 44%, 6억원 초과 45%이며 그 외는 60%다. 특례세율(0.05~0.35%)은 공시가격 9억원 이하 1세대 1주택에만 적용된다.<br>
+    한계 · 결과는 참고용 추정치다. 지역자원시설세·과세표준상한제·조례 감면·주택연금 감면 등은 반영하지 않았다. 실제 고지세액은 위택스(wetax.go.kr)와 관할 지자체 확인이 최종이다.<br>
+    이 페이지는 개인 기록이며 투자 판단의 책임은 본인에게 있다.
+  </div>
+  <div class="bn">L과장</div>
+</div>
+
+</div>
+<script>
+/* ─── 링크만 수정하면 된다 ─── */
+var HUB  = "./index.html";                        // 계산기 허브 페이지
+var BLOG = "https://blog.naver.com/블로그아이디";   // 블로그 홈
+/* ──────────────────────────── */
+document.getElementById("back").href = HUB;
+document.getElementById("home").href = BLOG;
+
+/* ── 세율표 ── */
+// 표준세율 (지방세법 §111①3나)
+var STD = [
+  {cap: 60000000,  base:      0, rate:0.001,  from:        0},
+  {cap:150000000,  base:  60000, rate:0.0015, from: 60000000},
+  {cap:300000000,  base: 195000, rate:0.0025, from:150000000},
+  {cap:Infinity,   base: 570000, rate:0.004,  from:300000000}
+];
+// 1세대 1주택 특례세율 (§111의2, 공시가 9억 이하)
+var SPC = [
+  {cap: 60000000,  base:      0, rate:0.0005, from:        0},
+  {cap:150000000,  base:  30000, rate:0.001,  from: 60000000},
+  {cap:300000000,  base: 120000, rate:0.002,  from:150000000},
+  {cap:Infinity,   base: 420000, rate:0.0035, from:300000000}
+];
+
+var state = {own:1, city:1};
+
+function won(n){ return Math.floor(n).toLocaleString("ko-KR"); }
+function eok(n){
+  if(n <= 0) return "0 원";
+  var e = Math.floor(n/100000000), m = Math.floor((n%100000000)/10000);
+  var s = "";
+  if(e) s += e + "억 ";
+  if(m) s += m.toLocaleString("ko-KR") + "만 ";
+  if(!e && !m) s = Math.floor(n).toLocaleString("ko-KR") + " ";
+  return s + "원";
+}
+function num(id){ return parseFloat(String(document.getElementById(id).value).replace(/[^0-9.]/g,"")) || 0; }
+function floor10(n){ return Math.floor(n/10)*10; }
+
+function fmRatio(price, isOne){
+  if(!isOne) return 0.60;
+  if(price <= 300000000) return 0.43;
+  if(price <= 600000000) return 0.44;
+  return 0.45;
+}
+function calcTax(base, table){
+  for(var i=0;i<table.length;i++){
+    if(base <= table[i].cap) return table[i].base + (base - table[i].from) * table[i].rate;
+  }
+  return 0;
+}
+
+function run(){
+  var price = num("price");
+  var share = Math.min(Math.max(num("share"), 0), 100) / 100;
+  var isOne = state.own === 1;
+  var useSpecialRate = isOne && price <= 900000000;
+
+  document.getElementById("conv").textContent = eok(price);
+  document.getElementById("warn9").classList.toggle("show", isOne && price > 900000000);
+
+  var ratio = fmRatio(price, isOne);
+  var taxBase = price * ratio;
+
+  var main  = floor10(calcTax(taxBase, useSpecialRate ? SPC : STD));
+  var city  = state.city ? floor10(taxBase * 0.0014) : 0;
+  var edu   = floor10(main * 0.2);
+  var whole = main + city + edu;
+
+  var mine      = Math.floor(whole * share);
+  var mineMain  = Math.floor(main * share);
+
+  // 표
+  document.getElementById("r1").textContent = won(price);
+  document.getElementById("r2").textContent = "× " + (ratio*100).toFixed(0) + "%";
+  document.getElementById("r2d").textContent = isOne
+    ? "1세대 1주택 특례 " + (ratio*100).toFixed(0) + "% (공시가격 구간별 43~45%)"
+    : "일반 60%";
+  document.getElementById("r3").textContent = won(taxBase);
+  document.getElementById("r4").textContent = won(main);
+  document.getElementById("r4d").textContent = useSpecialRate
+    ? "특례세율 0.05~0.35% 누진 적용"
+    : "표준세율 0.1~0.4% 누진 적용";
+  document.getElementById("r5").textContent = state.city ? won(city) : "해당 없음";
+  document.getElementById("r5d").textContent = state.city ? "과세표준 × 0.14%" : "비도시지역이라 부과되지 않는다";
+  document.getElementById("r6").textContent = won(edu);
+  document.getElementById("r7").textContent = won(whole);
+
+  // 총액
+  document.getElementById("outTotal").innerHTML = won(mine) + "<span>원</span>";
+  document.getElementById("outSum").textContent = share < 1
+    ? "주택 전체 " + won(whole) + "원 중 지분 " + (share*100).toFixed(0) + "% 몫이다. 재산세는 총액이 줄지 않고 지분대로 나뉘어 고지된다."
+    : "재산세 본세 " + won(main) + "원 + 도시지역분 " + won(city) + "원 + 지방교육세 " + won(edu) + "원.";
+
+  // 납부 일정 — 주택분 본세 20만원 이하는 7월 일괄
+  var lump = mineMain <= 200000;
+  var jul, sep;
+  if(lump){ jul = mine; sep = 0; }
+  else { jul = Math.floor(mine/2); sep = mine - jul; }
+
+  document.getElementById("outJul").innerHTML = won(jul) + "<span>원</span>";
+  document.getElementById("outSep").innerHTML = won(sep) + "<span>원</span>";
+  document.getElementById("outJulS").textContent = lump
+    ? "주택분 본세가 20만원 이하라 7월에 한 번에 부과된다"
+    : "연간 세액의 절반이 이때 고지된다";
+  document.getElementById("outSepS").textContent = lump
+    ? "9월 고지서는 나오지 않는다"
+    : "나머지 절반이 이때 고지된다";
+}
+
+/* 입력 이벤트 */
+var pEl = document.getElementById("price");
+pEl.addEventListener("input", function(){
+  var v = String(pEl.value).replace(/[^0-9]/g,"");
+  pEl.value = v ? parseInt(v,10).toLocaleString("ko-KR") : "";
+  run();
+});
+document.getElementById("share").addEventListener("input", function(e){
+  e.target.value = String(e.target.value).replace(/[^0-9]/g,"").slice(0,3);
+  run();
+});
+function bindSeg(wrapId, key){
+  document.querySelectorAll("#"+wrapId+" .seg").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll("#"+wrapId+" .seg").forEach(function(x){ x.classList.remove("on"); });
+      b.classList.add("on");
+      state[key] = parseInt(b.getAttribute("data-v"),10);
+      run();
+    });
+  });
+}
+bindSeg("segOwn","own");
+bindSeg("segCity","city");
+
+run();
+</script>
+</body></html>
